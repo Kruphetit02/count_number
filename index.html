@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมทายตัวเลขแสนสนุก</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #74ebe5 0%, #4a00e0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            color: #333;
+        }
+
+        .game-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        h1 {
+            color: #4a00e0;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        input[type="number"] {
+            width: 120px;
+            padding: 10px;
+            font-size: 1.2rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: #4a00e0;
+        }
+
+        button {
+            background-color: #4a00e0;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #6e0dd0;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .message {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-height: 28px;
+        }
+
+        .attempts {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .restart-btn {
+            background-color: #28a745;
+            display: none;
+            margin: 20px auto 0 auto;
+        }
+
+        .restart-btn:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>ทายตัวเลข!</h1>
+    <p>ระบบได้สุ่มตัวเลขระหว่าง <b>1 ถึง 100</b> ไว้แล้ว ลองทายดูซิว่าคือเลขอะไร?</p>
+    
+    <input type="number" id="guessInput" min="1" max="100" placeholder="ใส่ตัวเลข">
+    <br>
+    <button onclick="checkGuess()" id="submitBtn">ส่งคำตอบ</button>
+    
+    <div class="message" id="message"></div>
+    <div class="attempts" id="attempts">จำนวนครั้งที่ทาย: 0</div>
+    
+    <button onclick="resetGame()" class="restart-btn" id="restartBtn">เล่นอีกครั้ง</button>
+</div>
+
+<script>
+    // กำหนดตัวแปรเริ่มต้น
+    let targetNumber;
+    let attemptsCount = 0;
+
+    // ฟังก์ชันสำหรับเริ่มเกมหรือตั้งค่าใหม่
+    function resetGame() {
+        // สุ่มเลข 1 ถึง 100
+        targetNumber = Math.floor(Math.random() * 100) + 1;
+        attemptsCount = 0;
+        
+        // ล้างค่าในหน้าจอ
+        document.getElementById('guessInput').value = '';
+        document.getElementById('guessInput').disabled = false;
+        document.getElementById('submitBtn').disabled = false;
+        document.getElementById('message').innerText = '';
+        document.getElementById('message').style.color = '#333';
+        document.getElementById('attempts').innerText = 'จำนวนครั้งที่ทาย: 0';
+        document.getElementById('restartBtn').style.display = 'none';
+    }
+
+    // ฟังก์ชันตรวจสอบคำตอบ
+    function checkGuess() {
+        const inputElement = document.getElementById('guessInput');
+        const userGuess = parseInt(inputElement.value);
+        const messageElement = document.getElementById('message');
+        const attemptsElement = document.getElementById('attempts');
+
+        // ตรวจสอบว่าผู้ใช้ใส่ตัวเลขถูกต้องหรือไม่
+        if (isNaN(userGuess) || userGuess < 1 || userGuess > 100) {
+            messageElement.innerText = 'กรุณาใส่ตัวเลขระหว่าง 1 ถึง 100 เท่านั้นนะ!';
+            messageElement.style.color = '#dc3545';
+            return;
+        }
+
+        attemptsCount++;
+        attemptsElement.innerText = `จำนวนครั้งที่ทาย: ${attemptsCount}`;
+
+        // เปรียบเทียบตัวเลข
+        if (userGuess === targetNumber) {
+            messageElement.innerText = `🎉 ถูกต้องแล้วคร้าบ! เลขคือ ${targetNumber} คุณใช้เวลาทายไป ${attemptsCount} ครั้ง`;
+            messageElement.style.color = '#28a745';
+            
+            // จบเกม: บล็อกการอินพุต และแสดงปุ่มเล่นใหม่
+            inputElement.disabled = true;
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('restartBtn').style.display = 'block';
+        } else if (userGuess < targetNumber) {
+            messageElement.innerText = '📉 น้อยเกินไป! ลองเลขที่มากกว่านี้หน่อย';
+            messageElement.style.color = '#ffc107';
+        } else {
+            messageElement.innerText = '📈 มากเกินไป! ลองเลขที่น้อยกว่านี้หน่อย';
+            messageElement.style.color = '#ffc107';
+        }
+
+        // ล้างค่าในช่องกรอกเพื่อให้กดทายต่อได้ง่ายขึ้น
+        inputElement.value = '';
+        inputElement.focus();
+    }
+
+    // รองรับการกดปุ่ม Enter ในการส่งคำตอบ
+    document.getElementById('guessInput').addEventListener('keypress', function(event) {
+        if (event.key === 'Enter') {
+            checkGuess();
+        }
+    });
+
+    // เริ่มเกมครั้งแรกเมื่อโหลดหน้าเว็บ
+    window.onload = resetGame;
+</script>
+
+</body>
+</html>
