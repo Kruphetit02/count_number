@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เกมทายตัวเลขแสนสนุก</title>
+    <title>เกมทายตัวเลขแสนสนุก + จับเวลา</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #74ebe5 0%, #4a00e0 100%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -27,7 +27,7 @@
         }
 
         h1 {
-            color: #4a00e0;
+            color: #764ba2;
             margin-bottom: 10px;
         }
 
@@ -35,6 +35,20 @@
             font-size: 1.1rem;
             color: #666;
         }
+
+        /* โซนแสดงสถานะ เวลา และ จำนวนครั้ง */
+        .status-container {
+            display: flex;
+            justify-content: space-around;
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .timer-box { color: #dc3545; }
+        .attempts-box { color: #007bff; }
 
         input[type="number"] {
             width: 120px;
@@ -49,11 +63,11 @@
         }
 
         input[type="number"]:focus {
-            border-color: #4a00e0;
+            border-color: #764ba2;
         }
 
         button {
-            background-color: #4a00e0;
+            background-color: #764ba2;
             color: white;
             border: none;
             padding: 10px 25px;
@@ -64,7 +78,7 @@
         }
 
         button:hover {
-            background-color: #6e0dd0;
+            background-color: #5a328a;
         }
 
         button:active {
@@ -76,12 +90,6 @@
             font-size: 1.2rem;
             font-weight: bold;
             min-height: 28px;
-        }
-
-        .attempts {
-            margin-top: 10px;
-            font-size: 0.9rem;
-            color: #888;
         }
 
         .restart-btn {
@@ -99,47 +107,75 @@
 
 <div class="game-container">
     <h1>ทายตัวเลข!</h1>
-    <p>ระบบได้สุ่มตัวเลขระหว่าง <b>1 ถึง 100</b> ไว้แล้ว ลองทายดูซิว่าคือเลขอะไร?</p>
+    <p>สุ่มตัวเลข <b>1 ถึง 100</b> ไว้แล้ว ลองทายดูซิ?</p>
     
+    <!-- แสดงเวลาและจำนวนครั้งที่ทายคู่กัน -->
+    <div class="status-container">
+        <div class="timer-box" id="timer">⏱️ เวลา: 0 วินาที</div>
+        <div class="attempts-box" id="attempts">🔢 ครั้งที่ทาย: 0</div>
+    </div>
+
     <input type="number" id="guessInput" min="1" max="100" placeholder="ใส่ตัวเลข">
     <br>
     <button onclick="checkGuess()" id="submitBtn">ส่งคำตอบ</button>
     
     <div class="message" id="message"></div>
-    <div class="attempts" id="attempts">จำนวนครั้งที่ทาย: 0</div>
     
     <button onclick="resetGame()" class="restart-btn" id="restartBtn">เล่นอีกครั้ง</button>
 </div>
 
 <script>
-    // กำหนดตัวแปรเริ่มต้น
     let targetNumber;
     let attemptsCount = 0;
+    let secondsElapsed = 0;
+    let timerInterval = null;
+    let isGameRunning = false;
 
-    // ฟังก์ชันสำหรับเริ่มเกมหรือตั้งค่าใหม่
+    // ฟังก์ชันจัดการตัวจับเวลา
+    function startTimer() {
+        // เคลียร์ Interval เก่า (ถ้ามี) ป้องกันเวลาเดินเบิ้ล
+        if (timerInterval) clearInterval(timerInterval);
+        
+        secondsElapsed = 0;
+        timerInterval = setInterval(() => {
+            secondsElapsed++;
+            document.getElementById('timer').innerText = `⏱️ เวลา: ${secondsElapsed} วินาที`;
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+    }
+
+    // ฟังก์ชันเริ่มเกมใหม่/ตั้งค่าเริ่มต้น
     function resetGame() {
-        // สุ่มเลข 1 ถึง 100
         targetNumber = Math.floor(Math.random() * 100) + 1;
         attemptsCount = 0;
+        isGameRunning = true;
         
-        // ล้างค่าในหน้าจอ
+        // เริ่มจับเวลาใหม่
+        startTimer();
+        
+        // ล้างสถานะบนหน้าจอ
         document.getElementById('guessInput').value = '';
         document.getElementById('guessInput').disabled = false;
         document.getElementById('submitBtn').disabled = false;
         document.getElementById('message').innerText = '';
-        document.getElementById('message').style.color = '#333';
-        document.getElementById('attempts').innerText = 'จำนวนครั้งที่ทาย: 0';
+        document.getElementById('attempts').innerText = '🔢 ครั้งที่ทาย: 0';
+        document.getElementById('timer').innerText = '⏱️ เวลา: 0 วินาที';
         document.getElementById('restartBtn').style.display = 'none';
+        document.getElementById('guessInput').focus();
     }
 
     // ฟังก์ชันตรวจสอบคำตอบ
     function checkGuess() {
+        if (!isGameRunning) return;
+
         const inputElement = document.getElementById('guessInput');
         const userGuess = parseInt(inputElement.value);
         const messageElement = document.getElementById('message');
         const attemptsElement = document.getElementById('attempts');
 
-        // ตรวจสอบว่าผู้ใช้ใส่ตัวเลขถูกต้องหรือไม่
         if (isNaN(userGuess) || userGuess < 1 || userGuess > 100) {
             messageElement.innerText = 'กรุณาใส่ตัวเลขระหว่าง 1 ถึง 100 เท่านั้นนะ!';
             messageElement.style.color = '#dc3545';
@@ -147,38 +183,38 @@
         }
 
         attemptsCount++;
-        attemptsElement.innerText = `จำนวนครั้งที่ทาย: ${attemptsCount}`;
+        attemptsElement.innerText = `🔢 ครั้งที่ทาย: ${attemptsCount}`;
 
-        // เปรียบเทียบตัวเลข
         if (userGuess === targetNumber) {
-            messageElement.innerText = `🎉 ถูกต้องแล้วคร้าบ! เลขคือ ${targetNumber} คุณใช้เวลาทายไป ${attemptsCount} ครั้ง`;
+            stopTimer(); // หยุดเวลาทันทีที่ทายถูก
+            isGameRunning = false;
+
+            messageElement.innerText = `🎉 ถูกต้องแล้วคร้าบ! เลขคือ ${targetNumber} \nใช้ไป ${attemptsCount} ครั้ง ในเวลา ${secondsElapsed} วินาที!`;
             messageElement.style.color = '#28a745';
             
-            // จบเกม: บล็อกการอินพุต และแสดงปุ่มเล่นใหม่
             inputElement.disabled = true;
             document.getElementById('submitBtn').disabled = true;
             document.getElementById('restartBtn').style.display = 'block';
         } else if (userGuess < targetNumber) {
-            messageElement.innerText = '📉 น้อยเกินไป! ลองเลขที่มากกว่านี้หน่อย';
+            messageElement.innerText = '📉 น้อยเกินไป! ลองเลขที่มากกว่านี้';
             messageElement.style.color = '#ffc107';
         } else {
-            messageElement.innerText = '📈 มากเกินไป! ลองเลขที่น้อยกว่านี้หน่อย';
+            messageElement.innerText = '📈 มากเกินไป! ลองเลขที่น้อยกว่านี้';
             messageElement.style.color = '#ffc107';
         }
 
-        // ล้างค่าในช่องกรอกเพื่อให้กดทายต่อได้ง่ายขึ้น
         inputElement.value = '';
         inputElement.focus();
     }
 
-    // รองรับการกดปุ่ม Enter ในการส่งคำตอบ
+    // กด Enter เพื่อส่งคำตอบ
     document.getElementById('guessInput').addEventListener('keypress', function(event) {
         if (event.key === 'Enter') {
             checkGuess();
         }
     });
 
-    // เริ่มเกมครั้งแรกเมื่อโหลดหน้าเว็บ
+    // เริ่มเกมทันทีเมื่อเปิดหน้าเว็บ
     window.onload = resetGame;
 </script>
 
